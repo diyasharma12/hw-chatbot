@@ -1,0 +1,19 @@
+{
+  "SPHardwareDataType": [
+    {
+      "_name": "hardware_overview",
+      "activation_lock_status": "activation_lock_enabled",
+      "boot_rom_version": "20457.1.29",
+      "chip_type": "Apple M5",
+      "machine_model": "Mac17,3",
+      "machine_name": "MacBook Air",
+      "model_number": "MDH74HN/A",
+      "number_processors": "proc 10:4:6:0",
+      "os_loader_version": "18000.161.10.701.1",
+      "physical_memory": "16 GB",
+      "platform_UUID": "<REDACTED-FOR-FIXTURE>",
+      "provisioning_UDID": "<REDACTED-FOR-FIXTURE>",
+      "serial_number": "<REDACTED-FOR-FIXTURE>"
+    }
+  ]
+}
