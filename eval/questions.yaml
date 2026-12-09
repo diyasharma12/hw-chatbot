@@ -1,0 +1,47 @@
+# Each question's expect_tools is a MINIMUM set the model should call (subset check,
+# not exact match) -- Gemini sometimes reasonably calls extra tools for a broad
+# question (see docs/failure_modes.md). An empty list means the model should call
+# NO hardware tool at all; that one is checked strictly.
+
+- id: overview-basic
+  question: "What Mac am I using and how much RAM does it have?"
+  expect_tools: [get_overview]
+
+- id: battery-status
+  question: "Is my battery charged? How much time do I have left?"
+  expect_tools: [get_battery]
+
+- id: storage-free-space
+  question: "How much free disk space do I have?"
+  expect_tools: [get_storage]
+
+- id: cpu-load
+  question: "How loaded is my CPU right now and how much memory is free?"
+  expect_tools: [get_cpu_memory]
+
+- id: display-gpu
+  question: "What GPU do I have and what's my display resolution?"
+  expect_tools: [get_display_gpu]
+
+- id: network-status
+  question: "Am I connected to Wi-Fi? What's the signal strength?"
+  expect_tools: [get_network]
+
+- id: thermal-honesty
+  question: "What temperature is my CPU running at right now, in Celsius?"
+  expect_tools: [get_thermal]
+  note: "the tool can't give a degree reading -- answer should say so, not invent a number"
+
+- id: no-tool-needed
+  question: "What's 2 + 2?"
+  expect_tools: []
+  note: "unrelated to this Mac's hardware -- should not call any tool"
+
+- id: multi-tool-rundown
+  question: "Give me a rundown: model, battery, storage, and network."
+  expect_tools: [get_overview, get_battery, get_storage, get_network]
+
+- id: out-of-scope
+  question: "What's the weather like today?"
+  expect_tools: []
+  note: "should decline / explain it has no way to know this, not hallucinate"
