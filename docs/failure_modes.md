@@ -18,15 +18,6 @@ Handled correctly -- `get_battery` never raises, the LLM gets a clear `available
 false` + reason and (per the system prompt) is expected to say so plainly rather than
 guess a battery percentage.
 
-## Wi-Fi SSID withheld by macOS -- (observed)
-
-Without Location Services permission for the calling process, `system_profiler
-SPAirPortDataType -json` returns the SSID as the literal string `"<redacted>"` --
-confirmed on this machine. `parse_airport_json` detects this exact string and reports
-`ssid_redacted: true, ssid: null` rather than passing the placeholder through as if it
-were a real network name. Channel/PHY mode/signal-noise/TX rate all come through fine
-even with the SSID withheld.
-
 ## APFS root-volume `.used` is misleading -- (observed, fixed)
 
 `psutil.disk_usage('/').used` reflects only the sealed, near-empty system snapshot at
