@@ -1,6 +1,7 @@
 """Parser tests run against real (scrubbed) command output recorded by
 scripts/record_fixtures.py -- no subprocess calls, no live Mac needed."""
 
+import json
 from pathlib import Path
 
 import collectors
@@ -111,3 +112,51 @@ def test_parse_bluetooth_json():
     result = collectors.parse_bluetooth_json(fixture_text("spbluetooth"))
     assert "connected_devices" in result
     assert isinstance(result["connected_devices"], list)
+
+
+def test_parse_system_info_usb_redacts_serial_but_keeps_device_name():
+    # Structural checks, not string-search -- avoids ever needing to hardcode the
+    # real serial number (that was captured in this fixture) anywhere in this file.
+    result = collectors.parse_system_info(fixture_text("spusbhost"), "usb")
+    assert result["section"] == "usb"
+    device = result["items"][0]["_items"][0]
+    assert device["_name"] == "Pixel 7a"
+    assert device["USBDeviceKeyVendorName"] == "Google"
+    # The fixture is already scrubbed to "<REDACTED-FOR-FIXTURE>" by record_fixtures.py;
+    # parse_system_info's own live key-name redaction runs on top of that and replaces
+    # it again with "<REDACTED>" -- both layers firing is correct, not a bug.
+    assert device["USBDeviceKeySerialNumber"] == "<REDACTED>"
+
+
+def test_parse_system_info_camera_redacts_unique_id():
+    result = collectors.parse_system_info(fixture_text("spcamera"), "camera")
+    serialized = json.dumps(result["items"])
+    assert "MacBook Air Camera" in serialized
+    assert "<REDACTED>" in serialized
+
+
+def test_parse_system_info_audio_needs_no_redaction():
+    result = collectors.parse_system_info(fixture_text("spaudio"), "audio")
+    serialized = json.dumps(result["items"])
+    assert "MacBook Air Microphone" in serialized
+    assert "REDACTED" not in serialized  # confirmed clean -- no identifier-shaped keys in this section
+
+
+def test_parse_system_info_memory_modules():
+    result = collectors.parse_system_info(fixture_text("spmemory"), "memory_modules")
+    serialized = json.dumps(result["items"])
+    assert "LPDDR5" in serialized
+
+
+def test_parse_system_info_unknown_section_returns_empty():
+    result = collectors.parse_system_info(fixture_text("spusbhost"), "not_a_real_section")
+    assert result["items"] == []
+
+
+def test_parse_system_info_truncates_oversized_output():
+    huge_items = [{"_name": f"device-{i}", "padding": "x" * 200} for i in range(100)]
+    raw = json.dumps({"SPUSBHostDataType": huge_items})
+    result = collectors.parse_system_info(raw, "usb")
+    assert result["truncated"] is True
+    assert len(result["items"]) < len(huge_items)
+    assert len(json.dumps(result["items"])) <= collectors.MAX_SYSTEM_INFO_BYTES

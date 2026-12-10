@@ -58,7 +58,63 @@ def run_pmset_therm() -> CommandResult:
     return run(["pmset", "-g", "therm"])
 
 
+# Fallback tool sections, verified by actually running each one on a real Mac (see
+# NOTES.md) -- not guessed. "SPUSBDataType" does NOT exist on current macOS (checked
+# against `system_profiler -listDataTypes`); it silently returns an empty array
+# instead of erroring, so the real name (SPUSBHostDataType) matters.
+SYSTEM_INFO_SECTIONS = {
+    "usb": "SPUSBHostDataType",
+    "thunderbolt": "SPThunderboltDataType",
+    "audio": "SPAudioDataType",
+    "camera": "SPCameraDataType",
+    "memory_modules": "SPMemoryDataType",
+    "nvme": "SPNVMeDataType",
+}
+
+MAX_SYSTEM_INFO_BYTES = 4096
+
+
 # ---- pure parsers ----
+
+
+def _redact_identifier_keys(value):
+    """Unlike the other parsers (which hand-pick known-safe fields), this section's
+    schemas vary per device/vendor and can't be enumerated in advance -- verified for
+    6 sections (see NOTES.md), but a 7th device could have a key never seen here. So
+    this redacts by key-name pattern instead of an exact allowlist: any key whose name
+    contains "serial", "uuid", or "unique" (case-insensitive) is dropped. Confirmed
+    against real output to catch USBDeviceKeySerialNumber, device_serial,
+    spcamera_unique-id, domain_uuid_key, and switch_uid_key."""
+    if isinstance(value, dict):
+        return {
+            key: ("<REDACTED>" if any(s in key.lower() for s in ("serial", "uuid", "unique")) else _redact_identifier_keys(val))
+            for key, val in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_identifier_keys(item) for item in value]
+    return value
+
+
+def parse_system_info(raw: str, section: str) -> dict:
+    """Generic parser for the fallback sections in SYSTEM_INFO_SECTIONS. Redacts by
+    key-name pattern (see _redact_identifier_keys) and caps output at roughly
+    MAX_SYSTEM_INFO_BYTES by dropping trailing top-level entries -- these sections are
+    small lists of devices/items in practice, so trimming the list is enough; a single
+    oversized entry is not handled specially since none was observed."""
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return {"section": section, "items": [], "truncated": False}
+
+    data_type = SYSTEM_INFO_SECTIONS.get(section)
+    items = _redact_identifier_keys(payload.get(data_type) or [])
+
+    truncated = False
+    while isinstance(items, list) and len(items) > 1 and len(json.dumps(items)) > MAX_SYSTEM_INFO_BYTES:
+        items = items[:-1]
+        truncated = True
+
+    return {"section": section, "items": items, "truncated": truncated}
 
 
 def _parse_sysctl_lines(raw: str) -> dict[str, int]:

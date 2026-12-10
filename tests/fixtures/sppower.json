@@ -6,7 +6,7 @@
         "sppower_battery_at_warn_level": "FALSE",
         "sppower_battery_fully_charged": "FALSE",
         "sppower_battery_is_charging": "FALSE",
-        "sppower_battery_state_of_charge": 65
+        "sppower_battery_state_of_charge": 86
       },
       "sppower_battery_health_info": {
         "sppower_battery_cycle_count": 40,
@@ -65,14 +65,14 @@
               "appPID": 598,
               "eventtype": "wake",
               "scheduledby": "com.apple.alarm.user-invisible-com.apple.calaccessd.travelEngine.periodicRefreshTimer",
-              "time": "2026-12-08T16:05:48Z",
+              "time": "2026-12-09T21:45:19Z",
               "UserVisible": false
             },
             {
               "appPID": 336,
               "eventtype": "wake",
               "scheduledby": "com.apple.alarm.user-invisible-com.apple.osanalytics.hardhighengagementtimer",
-              "time": "2026-12-08T23:50:48Z",
+              "time": "2026-12-09T23:57:56Z",
               "UserVisible": false
             }
           ],

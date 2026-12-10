@@ -35,6 +35,11 @@ SENSITIVE_KEYS = {
     "spairport_wireless_mac_address",
     "controller_address",
     "device_address",
+    "USBDeviceKeySerialNumber",
+    "device_serial",
+    "spcamera_unique-id",
+    "domain_uuid_key",
+    "switch_uid_key",
 }
 
 
@@ -74,6 +79,15 @@ def main() -> None:
         "spdisplays": lambda: run_system_profiler("SPDisplaysDataType"),
         "spairport": lambda: run_system_profiler("SPAirPortDataType"),
         "spbluetooth": lambda: run_system_profiler("SPBluetoothDataType"),
+        # get_system_info fallback tool sections -- spusbhost was captured with a
+        # real phone connected over USB-C, so this fixture has a real device entry,
+        # not just the empty built-in bus controllers (see NOTES.md).
+        "spusbhost": lambda: run_system_profiler("SPUSBHostDataType"),
+        "spthunderbolt": lambda: run_system_profiler("SPThunderboltDataType"),
+        "spaudio": lambda: run_system_profiler("SPAudioDataType"),
+        "spcamera": lambda: run_system_profiler("SPCameraDataType"),
+        "spmemory": lambda: run_system_profiler("SPMemoryDataType"),
+        "spnvme": lambda: run_system_profiler("SPNVMeDataType"),
     }
     text_commands = {
         "sw_vers": run_sw_vers,

@@ -4,7 +4,7 @@
       "_name": "Macintosh HD",
       "bsd_name": "disk3s1",
       "file_system": "APFS",
-      "free_space_in_bytes": 253290188800,
+      "free_space_in_bytes": 252184911872,
       "ignore_ownership": "no",
       "mount_point": "/System/Volumes/Update/mnt1",
       "physical_drive": {
@@ -24,7 +24,7 @@
       "_name": "Data",
       "bsd_name": "disk3s5",
       "file_system": "APFS",
-      "free_space_in_bytes": 253290188800,
+      "free_space_in_bytes": 252184911872,
       "ignore_ownership": "no",
       "mount_point": "/System/Volumes/Data",
       "physical_drive": {
@@ -44,7 +44,7 @@
       "_name": "Macintosh HD",
       "bsd_name": "disk3s1s1",
       "file_system": "APFS",
-      "free_space_in_bytes": 253290188800,
+      "free_space_in_bytes": 252184911872,
       "ignore_ownership": "no",
       "mount_point": "/",
       "physical_drive": {

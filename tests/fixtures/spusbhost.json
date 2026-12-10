@@ -1,0 +1,30 @@
+{
+  "SPUSBHostDataType": [
+    {
+      "_items": [
+        {
+          "_name": "Pixel 7a",
+          "USBDeviceKeyLinkSpeed": "480 Mb/s",
+          "USBDeviceKeyPowerAllocation": "2.5 W (500 mA)",
+          "USBDeviceKeyProductID": "0x4ee1",
+          "USBDeviceKeyProductVersion": "0x0510",
+          "USBDeviceKeySerialNumber": "<REDACTED-FOR-FIXTURE>",
+          "USBDeviceKeyVendorID": "0x18d1",
+          "USBDeviceKeyVendorName": "Google",
+          "USBKeyHardwareType": "Removable",
+          "USBKeyLocationID": "0x01100000"
+        }
+      ],
+      "_name": "USB 3.1 Bus",
+      "Driver": "AppleT8142USBXHCI",
+      "USBKeyHardwareType": "Built-in",
+      "USBKeyLocationID": "0x01000000"
+    },
+    {
+      "_name": "USB 3.1 Bus",
+      "Driver": "AppleT8142USBXHCI",
+      "USBKeyHardwareType": "Built-in",
+      "USBKeyLocationID": "0x00000000"
+    }
+  ]
+}

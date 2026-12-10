@@ -1,9 +1,11 @@
 """The fixed allowlist of tool functions exposed to Gemini, and their declarations.
 
-Every function here takes no arguments, never raises, and returns a dict with
-"available" (bool), data fields, "source", and "as_of" (ISO timestamp) -- see
-docs/decisions.md for why that shape. Static facts come from cache.get(); everything
-else is fetched fresh on every call.
+Every function here never raises, and returns a dict with "available" (bool), data
+fields, "source", and "as_of" (ISO timestamp) -- see docs/decisions.md for why that
+shape. Static facts come from cache.get(); everything else is fetched fresh on every
+call. All functions are no-argument except get_system_info(section), the one
+fallback tool with a parameter -- its section is validated against an allowlisted
+enum before anything runs.
 """
 
 import datetime as dt
@@ -134,6 +136,25 @@ def get_network() -> dict:
     return _available(data, source="system_profiler " + " + ".join(sources))
 
 
+def get_system_info(section: str = "") -> dict:
+    """Fallback for hardware categories the other 6 tools don't cover: USB,
+    Thunderbolt, audio, camera, memory modules, NVMe. The section is validated
+    against collectors.SYSTEM_INFO_SECTIONS *before* anything runs -- an unknown
+    section never reaches subprocess at all. Redaction is by key-name pattern, not a
+    hand-picked allowlist, since device schemas vary by vendor -- see
+    collectors.parse_system_info."""
+    data_type = collectors.SYSTEM_INFO_SECTIONS.get(section)
+    if data_type is None:
+        allowed = ", ".join(collectors.SYSTEM_INFO_SECTIONS)
+        return _unavailable(f"'{section}' is not an allowed section. Allowed: {allowed}", source="get_system_info")
+
+    result = collectors.run_system_profiler(data_type)
+    if not result.ok:
+        return _unavailable(result.error, source=f"system_profiler {data_type}")
+    data = collectors.parse_system_info(result.stdout, section)
+    return _available(data, source=f"system_profiler {data_type}")
+
+
 def get_thermal() -> dict:
     result = collectors.run_pmset_therm()
     if not result.ok:
@@ -155,6 +176,7 @@ FUNCTIONS = {
     "get_display_gpu": get_display_gpu,
     "get_network": get_network,
     "get_thermal": get_thermal,
+    "get_system_info": get_system_info,
 }
 
 _DESCRIPTIONS = {
@@ -165,6 +187,29 @@ _DESCRIPTIONS = {
     "get_display_gpu": "GPU core count and connected displays (built-in and external) with resolutions, as of process startup.",
     "get_network": "Wi-Fi connection status, channel, signal/noise, PHY mode, and connected Bluetooth devices. Wi-Fi SSID is withheld by macOS without Location Services permission.",
     "get_thermal": "Thermal warning state from pmset. Does not report a temperature in degrees -- that requires sudo on Apple Silicon.",
+    "get_system_info": (
+        "Fallback for hardware categories none of the other tools cover: connected USB "
+        "devices, Thunderbolt ports, audio input/output devices, the camera, memory "
+        "module info, or the NVMe/SSD controller. Only use this when no other tool "
+        "fits the question -- e.g. not for general storage capacity (use get_storage) "
+        "or displays/GPU (use get_display_gpu)."
+    ),
+}
+
+# Every tool is no-argument except get_system_info, which needs the section schema
+# below instead of the empty {"type": "object", "properties": {}} the rest share.
+_PARAMETER_SCHEMAS = {
+    "get_system_info": {
+        "type": "object",
+        "properties": {
+            "section": {
+                "type": "string",
+                "enum": list(collectors.SYSTEM_INFO_SECTIONS.keys()),
+                "description": "Which hardware category to fetch.",
+            }
+        },
+        "required": ["section"],
+    },
 }
 
 GEMINI_TOOL = types.Tool(
@@ -172,7 +217,7 @@ GEMINI_TOOL = types.Tool(
         types.FunctionDeclaration(
             name=name,
             description=_DESCRIPTIONS[name],
-            parameters_json_schema={"type": "object", "properties": {}},
+            parameters_json_schema=_PARAMETER_SCHEMAS.get(name, {"type": "object", "properties": {}}),
         )
         for name in FUNCTIONS
     ]

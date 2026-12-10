@@ -1,0 +1,46 @@
+{
+  "SPNVMeDataType": [
+    {
+      "_items": [
+        {
+          "_name": "APPLE SSD AP0512Z",
+          "bsd_name": "disk0",
+          "detachable_drive": "no",
+          "device_model": "APPLE SSD AP0512Z",
+          "device_revision": "241.0.12",
+          "device_serial": "<REDACTED-FOR-FIXTURE>",
+          "partition_map_type": "guid_partition_map_type",
+          "removable_media": "no",
+          "size": "500.28 GB",
+          "size_in_bytes": 500277792768,
+          "smart_status": "Verified",
+          "spnvme_trim_support": "Yes",
+          "volumes": [
+            {
+              "_name": "iSCPreboot",
+              "bsd_name": "disk0s1",
+              "iocontent": "Apple_APFS_ISC",
+              "size": "576.7 MB",
+              "size_in_bytes": 576716800
+            },
+            {
+              "_name": "Macintosh HD",
+              "bsd_name": "disk0s2",
+              "iocontent": "Apple_APFS",
+              "size": "494.33 GB",
+              "size_in_bytes": 494332366848
+            },
+            {
+              "_name": "Recovery",
+              "bsd_name": "disk0s3",
+              "iocontent": "Apple_APFS_Recovery",
+              "size": "5.37 GB",
+              "size_in_bytes": 5368664064
+            }
+          ]
+        }
+      ],
+      "_name": "Apple SSD Controller"
+    }
+  ]
+}

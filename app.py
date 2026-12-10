@@ -15,6 +15,7 @@ from rich.console import Console
 from rich.markdown import Markdown
 
 import cache
+import collectors
 import config
 import llm
 import tools
@@ -27,6 +28,15 @@ def run_snapshot() -> None:
     console.print(cache.get())
     console.print()
     for name, fn in tools.FUNCTIONS.items():
+        if name == "get_system_info":
+            # The only tool that takes an argument -- calling it with none would
+            # just show the "section required" validation error, which proves
+            # nothing. Loop over every allowed section instead.
+            for section in collectors.SYSTEM_INFO_SECTIONS:
+                console.print(f"[bold]{name}(section={section!r})[/bold]")
+                console.print(json.dumps(fn(section=section), indent=2, default=str))
+                console.print()
+            continue
         console.print(f"[bold]{name}[/bold]")
         console.print(json.dumps(fn(), indent=2, default=str))
         console.print()

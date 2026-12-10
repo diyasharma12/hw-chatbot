@@ -7,15 +7,8 @@
           "spairport_airport_other_local_wireless_networks": [
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "44 (5GHz, 40MHz)",
-              "spairport_network_phymode": "802.11a/n/ac",
-              "spairport_network_type": "spairport_network_type_station",
-              "spairport_security_mode": "spairport_security_mode_none"
-            },
-            {
-              "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
-              "spairport_network_phymode": "802.11b/g/n",
+              "spairport_network_channel": "56 (5GHz, 40MHz)",
+              "spairport_network_phymode": "802.11a/n",
               "spairport_network_type": "spairport_network_type_station",
               "spairport_security_mode": "spairport_security_mode_none"
             },
@@ -28,7 +21,7 @@
             },
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
+              "spairport_network_channel": "1 (2GHz, 20MHz)",
               "spairport_network_phymode": "802.11b/g/n",
               "spairport_network_type": "spairport_network_type_station",
               "spairport_security_mode": "spairport_security_mode_none"
@@ -42,7 +35,7 @@
             },
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
+              "spairport_network_channel": "6 (2GHz, 20MHz)",
               "spairport_network_phymode": "802.11b/g/n",
               "spairport_network_type": "spairport_network_type_station",
               "spairport_security_mode": "spairport_security_mode_wpa2_enterprise"
@@ -56,13 +49,6 @@
             },
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
-              "spairport_network_phymode": "802.11b/g/n",
-              "spairport_network_type": "spairport_network_type_station",
-              "spairport_security_mode": "spairport_security_mode_none"
-            },
-            {
-              "_name": "<redacted>",
               "spairport_network_channel": "56 (5GHz, 40MHz)",
               "spairport_network_phymode": "802.11a/n",
               "spairport_network_type": "spairport_network_type_station",
@@ -70,25 +56,24 @@
             },
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
-              "spairport_network_phymode": "802.11b/g/n",
+              "spairport_network_channel": "1 (2GHz, 20MHz)",
+              "spairport_network_phymode": "802.11b/g/n/ac",
               "spairport_network_type": "spairport_network_type_station",
-              "spairport_security_mode": "spairport_security_mode_none"
+              "spairport_security_mode": "spairport_security_mode_wpa2_personal"
             },
             {
               "_name": "<redacted>",
               "spairport_network_channel": "8 (2GHz, 20MHz)",
               "spairport_network_phymode": "802.11b/g/n/ac",
               "spairport_network_type": "spairport_network_type_station",
-              "spairport_security_mode": "spairport_security_mode_none",
-              "spairport_signal_noise": "-63 dBm / -95 dBm"
+              "spairport_security_mode": "spairport_security_mode_none"
             },
             {
               "_name": "<redacted>",
-              "spairport_network_channel": "11 (2GHz, 20MHz)",
+              "spairport_network_channel": "6 (2GHz, 20MHz)",
               "spairport_network_phymode": "802.11b/g/n",
               "spairport_network_type": "spairport_network_type_station",
-              "spairport_security_mode": "spairport_security_mode_wpa2_personal"
+              "spairport_security_mode": "spairport_security_mode_none"
             },
             {
               "_name": "<redacted>",
@@ -96,6 +81,14 @@
               "spairport_network_phymode": "802.11a/n",
               "spairport_network_type": "spairport_network_type_station",
               "spairport_security_mode": "spairport_security_mode_wpa2_personal"
+            },
+            {
+              "_name": "<redacted>",
+              "spairport_network_channel": "44 (5GHz, 20MHz)",
+              "spairport_network_phymode": "802.11a/n/ac",
+              "spairport_network_type": "spairport_network_type_station",
+              "spairport_security_mode": "spairport_security_mode_none",
+              "spairport_signal_noise": "-63 dBm / -96 dBm"
             }
           ],
           "spairport_caps_airdrop": "spairport_caps_supported",
@@ -103,14 +96,14 @@
           "spairport_caps_wow": "spairport_caps_supported",
           "spairport_current_network_information": {
             "_name": "<redacted>",
-            "spairport_network_channel": "8 (2GHz, 20MHz)",
+            "spairport_network_channel": "44 (5GHz, 40MHz)",
             "spairport_network_country_code": "IN",
-            "spairport_network_mcs": 12,
-            "spairport_network_phymode": "802.11n",
-            "spairport_network_rate": 115,
+            "spairport_network_mcs": 8,
+            "spairport_network_phymode": "802.11ac",
+            "spairport_network_rate": 360,
             "spairport_network_type": "spairport_network_type_station",
             "spairport_security_mode": "spairport_security_mode_none",
-            "spairport_signal_noise": "-59 dBm / -95 dBm"
+            "spairport_signal_noise": "-62 dBm / -96 dBm"
           },
           "spairport_status_information": "spairport_status_connected",
           "spairport_supported_channels": [
