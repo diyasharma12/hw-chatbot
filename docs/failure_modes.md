@@ -35,14 +35,6 @@ root showed 7% used while the Data volume (same physical disk) showed 45% used. 
 by deriving `used_percent` from `total - free` (shared across the APFS container)
 instead of trusting `.used`. See docs/decisions.md.
 
-## Gemini API rejects the SDK's own documented `role="tool"` -- (observed, fixed)
-
-The `google-genai` README's function-calling example sends the function result back
-as `types.Content(role="tool", ...)`. The live API returns `400 INVALID_ARGUMENT:
-Role 'tool' is not supported. Please use a valid role: user, model.` Fixed by using
-`role="user"`. This is the concrete reason to verify SDK docs against a real call
-before trusting them, even when told to "read the current docs."
-
 ## Free tier daily quota: 20 requests/day per model -- (observed, significant)
 
 Running `eval/run_eval.py`'s 10 questions, on top of the manual testing done earlier

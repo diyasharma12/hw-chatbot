@@ -184,7 +184,7 @@ response = client.models.generate_content(
 # response.function_calls -- list of function calls the model wants to make this round
 # construct the reply with:
 function_response_part = types.Part.from_function_response(name=..., response={...})
-function_response_content = types.Content(role="tool", parts=[function_response_part])
+function_response_content = types.Content(role="user", parts=[function_response_part])
 ```
 
 `automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True)` is
