@@ -94,9 +94,8 @@ def ask(client, contents: list, verbose: bool = False, trace: list | None = None
                     {"round": round_num, "name": name, "args": args, "result": result, "elapsed": call_elapsed}
                 )
 
-            # The SDK README's example uses role="tool" here, but the live API
-            # rejects that ("Role 'tool' is not supported. Please use a valid
-            # role: user, model.") -- confirmed by actually running this call.
+            # Gemini only accepts role="user" or role="model" -- there is no
+            # separate "tool" role, so the function result is sent as "user".
             response_part = types.Part.from_function_response(name=name, response=result)
             contents.append(types.Content(role="user", parts=[response_part]))
 
