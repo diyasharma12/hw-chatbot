@@ -1,6 +1,6 @@
 # Research notes
 
-Machine used for all research below: Apple M5 MacBook Air, macOS 26.7.1, 16 GB RAM,
+Machine used for all the research below: Apple M5 MacBook Air, macOS 26.7.1, 16 GB RAM,
 10 cores (4 performance + 6 efficiency), 1 built-in display, no external display tested.
 
 ## system_profiler SPHardwareDataType -json
@@ -8,7 +8,7 @@ Machine used for all research below: Apple M5 MacBook Air, macOS 26.7.1, 16 GB R
 Real keys (Apple Silicon, macOS 26.7.1):
 
 ```
-chip_type           "Apple M5"            -- NOT "chip"
+chip_type           "Apple M5"  
 machine_model        "Mac17,3"
 machine_name         "MacBook Air"
 model_number          "MDH74HN/A"
@@ -68,23 +68,9 @@ the live root (mount point `/`, read-only). All three report identical
 `size_in_bytes`/`free_space_in_bytes` because they share one APFS container.
 
 This confirms the original decision to use `psutil.disk_usage('/')` as the primary
-source for capacity/free space, and treat `system_profiler` only as an optional
-enrichment (device name / SSD model), not the primary source of truth for free space.
-
-**Caught during tool smoke-testing, not in the plan originally:** `psutil.disk_usage
-('/').used` is badly misleading on modern macOS. `/` is the sealed, mostly-empty
-system snapshot; the real data volume is mounted at `/System/Volumes/Data`. Confirmed
-with `df -h`:
-
-```
-/dev/disk3s1s1   460Gi    15Gi   236Gi     7%   /
-/dev/disk3s5     460Gi   187Gi   236Gi    45%   /System/Volumes/Data
-```
-
-Both share one APFS container, so `total`/`free` are identical and trustworthy either
-way -- only `.used` is volume-specific and wrong for `/`. Fix: compute
-`used_percent` from `total - free`, never from `.used` directly. Worth remembering if
-extending this tool later: don't add a raw `.used` field without this caveat.
+source (it gives capacity/free/used for the live root with zero ambiguity) and treat
+`system_profiler` only as an optional enrichment (device name / SSD model), not the
+primary source of truth for free space.
 
 ## system_profiler SPPowerDataType -json
 

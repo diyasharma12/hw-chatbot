@@ -58,25 +58,6 @@ against `df -h` output during tool smoke-testing (see NOTES.md for the compariso
 Fixed by computing `used_percent` from the container-wide `total`/`free` fields
 instead, which are shared and reliable across all volumes in the container.
 
-## Gemini API reality vs. SDK README
-
-Two things in the `google-genai` README didn't survive contact with the real API,
-both caught by actually running the loop rather than trusting the docs:
-
-1. The README's function-response example uses `types.Content(role="tool", ...)`.
-   The live API rejects this: `400 INVALID_ARGUMENT: Role 'tool' is not supported.
-   Please use a valid role: user, model.` Fixed by using `role="user"` for the
-   function-response content, which the model correctly interprets as the result of
-   the function call it just requested.
-2. The README's own code is internally inconsistent about whether
-   `response.function_calls[0]` exposes `.name`/`.args` directly or nested under
-   `.function_call.name`/`.function_call.args`. `llm._extract_function_calls` handles
-   both (`getattr(item, "function_call", None) or item`) rather than picking one and
-   hoping.
-
-This is the concrete reason the brief's instruction to "read the current docs, don't
-rely on memory" wasn't enough on its own here -- the docs themselves needed a real
-API call to verify.
 
 ## Terminal UI: plain prompt loop, light `rich` use
 
@@ -86,3 +67,46 @@ markdown headers/bold in longer answers; rendering it as plain text looked worse
 better). `--mode snapshot` reuses the same `rich.console.Console` for pretty-printing
 raw tool output, with no API key required, so the tool layer can be demoed or
 debugged independently of the LLM.
+
+## `get_system_info(section)`: an 8th tool, deliberately shaped differently
+
+USB devices, Thunderbolt, audio, camera, memory modules, and NVMe weren't covered by
+the original 7 tools. This was initially scoped out as "future work" -- not because
+it was hard, but because at the time nothing had been verified: no real
+`system_profiler` output had been looked at for any of these sections, and the
+project's whole standard (every other parser verified against real output before
+being trusted) couldn't be met on guesses alone.
+
+That blocker was resolved by actually running all 6 commands for real (see NOTES.md)
+rather than assuming -- including a device plugged in over USB specifically, so the
+connected-device case (not just "nothing attached") was observed, not guessed. One
+concrete thing that check caught: `SPUSBDataType` does not exist on this macOS;
+`system_profiler SPUSBDataType -json` silently returns an empty array instead of
+erroring. The real data type is `SPUSBHostDataType`. Shipping the originally-guessed
+name would have made the "USB devices" eval question always return an empty list,
+with nothing ever flagging it as wrong.
+
+Once real output existed for every section, two things were confirmed:
+
+- Audio and memory modules have **no identifier-shaped fields at all** -- nothing to
+  redact.
+- USB, camera, and NVMe each have exactly one (`USBDeviceKeySerialNumber`,
+  `spcamera_unique-id`, `device_serial`), but under three *different* key names.
+  There's no single exact key that works across sections, and a new device/vendor
+  could introduce a key never seen here. So `get_system_info` redacts by key-name
+  *pattern* (`collectors._redact_identifier_keys`: any key containing "serial",
+  "uuid", or "unique", case-insensitive) rather than the hand-picked exact-key
+  allowlist the other 7 tools use. This is the one real architectural difference
+  from the rest of the project, and it's deliberate: a per-device schema can't be
+  enumerated in advance the way a fixed macOS command's output can.
+
+The section itself is still a closed enum (`collectors.SYSTEM_INFO_SECTIONS`),
+validated before anything runs -- an unknown section never reaches `subprocess` at
+all. So the tool is a fallback *within* the same fixed-allowlist design as the rest
+of the project, not an escape hatch from it; only the redaction strategy for its
+contents had to generalize.
+
+Known remaining gap, same category as the external-display one already documented:
+Thunderbolt and USB were each verified with exactly one real example (a phone over
+USB-C; an empty Thunderbolt port). A different connected device could expose a field
+this hasn't seen.

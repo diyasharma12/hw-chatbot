@@ -5,12 +5,15 @@ Mac it's running on (model, chip, memory, storage, battery, display/GPU, network
 thermal state), using Gemini for language understanding and a fixed set of
 read-only Python tools for every actual fact.
 
-The LLM never runs a shell command directly. It picks from an allowlist of 7 Python
+The LLM never runs a shell command directly. It picks from an allowlist of 8 Python
 functions (`tools.py`); each runs specific, read-only macOS commands
 (`system_profiler`, `sysctl`, `pmset`) or calls `psutil`, and returns a small JSON
-dict. See `docs/decisions.md` for why it's built this way and `docs/failure_modes.md`
-for what's been found to break it and under what conditions -- including a free-tier
-API quota limit worth knowing about before a live demo.
+dict. 7 of them are purpose-built (one per command); the 8th, `get_system_info`, is
+a fallback for USB/Thunderbolt/audio/camera/memory-modules/NVMe, validated against a
+closed enum before anything runs. See `docs/decisions.md` for why it's built this
+way and `docs/failure_modes.md` for what's been found to break it and under what
+conditions -- including a free-tier API quota limit worth knowing about before a
+live demo.
 
 ## Setup
 
@@ -62,8 +65,3 @@ docs/decisions.md     why this, why not that
 docs/failure_modes.md known ways this breaks, and what hasn't been tested
 NOTES.md               research notes from building this
 ```
-# hw-chatbot
-# hw-chatbot
-# hw-chatbot
-# hw-chatbot
-# hw-chatbot

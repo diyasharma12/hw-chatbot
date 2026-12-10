@@ -142,3 +142,13 @@ not been empirically exercised, only reasoned about from the inconsistent docs.
   blocking in a non-interactive context) -- never actually observed hanging on this
   machine, so the timeout path itself is unverified in practice, only by code
   inspection.
+- **`get_system_info`'s Thunderbolt and USB sections, beyond the one example seen.**
+  USB was verified with a real phone connected over USB-C (see docs/decisions.md);
+  Thunderbolt was only verified with nothing connected (empty receptacle). A
+  different device class (a USB hub with child devices, a Thunderbolt dock, a
+  device whose identifier field doesn't contain "serial"/"uuid"/"unique") could
+  expose a shape or a sensitive field this hasn't seen. The eval questions for this
+  tool (`fallback-usb-devices`, `fallback-camera-model`, `fallback-ssd-model`,
+  `fallback-gpu-not-present`) were added to `eval/questions.yaml` right after the
+  free-tier quota (below) was exhausted, so they have not yet been run against the
+  live API -- run `python eval/run_eval.py` once the quota resets.
